@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package accounting;
+
+option go_package = "github.com/faizalnurrozi/mbg-project/proto/accounting";
+
+service AccountingService {
+    rpc CreateAccount(CreateAccountRequest) returns (AccountResponse);
+    rpc CreateJournalEntry(CreateJournalEntryRequest) returns (JournalEntryResponse);
+    rpc PostJournalEntry(PostJournalEntryRequest) returns (PostJournalEntryResponse);
+}
+
+message CreateAccountRequest {
+    string code = 1;
+    string name = 2;
+    string type = 3;
+    optional string parent_id = 4;
+    string description = 5;
+}
+
+message AccountResponse {
+    string id = 1;
+    string code = 2;
+    string name = 3;
+}
+
+message CreateJournalEntryRequest {
+    string entry_date = 1; // ISO8601
+    string reference_number = 2;
+    string description = 3;
+    string source_domain = 4;
+    string source_id = 5;
+    string user_id = 6;
+    repeated JournalItem items = 7;
+}
+
+message JournalItem {
+    string account_id = 1;
+    string description = 2;
+    double debit = 3;
+    double credit = 4;
+}
+
+message JournalEntryResponse {
+    string id = 1;
+    string reference_number = 2;
+    string status = 3;
+}
+
+message PostJournalEntryRequest {
+    string id = 1;
+}
+
+message PostJournalEntryResponse {
+    bool success = 1;
+}

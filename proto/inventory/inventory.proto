@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package inventory;
+
+option go_package = "github.com/faizalnurrozi/mbg-project/proto/inventory";
+
+service InventoryService {
+    rpc CreateCategory(CreateCategoryRequest) returns (CategoryResponse);
+    rpc CreateItem(CreateItemRequest) returns (ItemResponse);
+    rpc RecordMovement(RecordMovementRequest) returns (MovementResponse);
+    rpc GetStockLevel(GetStockLevelRequest) returns (StockLevelResponse);
+}
+
+message CreateCategoryRequest {
+    string name = 1;
+    string description = 2;
+    optional string parent_id = 3;
+}
+
+message CategoryResponse {
+    string id = 1;
+    string name = 2;
+    string description = 3;
+}
+
+message CreateItemRequest {
+    string sku = 1;
+    string name = 2;
+    string description = 3;
+    string uom = 4;
+    optional string category_id = 5;
+}
+
+message ItemResponse {
+    string id = 1;
+    string sku = 2;
+    string name = 3;
+    string uom = 4;
+}
+
+message RecordMovementRequest {
+    string item_id = 1;
+    optional string source_branch_id = 2;
+    optional string dest_branch_id = 3;
+    string type = 4; // IN, OUT, TRANSFER, ADJUSTMENT
+    double quantity = 5;
+    string reference_id = 6;
+    string notes = 7;
+    string user_id = 8;
+}
+
+message MovementResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+message GetStockLevelRequest {
+    string item_id = 1;
+    string branch_id = 2;
+}
+
+message StockLevelResponse {
+    double quantity = 1;
+}

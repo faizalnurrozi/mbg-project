@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  # REST API Service
+  rest-api:
+    build: .
+    image: mbg-inventory:latest
+    container_name: mbg-prod-rest
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_ENV=production
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - DATABASE_DRIVER=postgres
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=mbg_inventory_prod
+      - DATABASE_USER=mbg_prod_user
+      - DATABASE_PASSWORD=mbg_prod_password
+      - JWT_SECRET_KEY=change_this_to_a_secure_secret_in_prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["/app/bin/rest-api"]
+    networks:
+      - mbg-prod-net
+
+  # gRPC Gateway Service
+  grpc-gateway:
+    image: mbg-inventory:latest
+    container_name: mbg-prod-grpc
+    restart: always
+    ports:
+      - "50051:50051"
+    environment:
+      - APP_ENV=production
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - DATABASE_DRIVER=postgres
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=mbg_inventory_prod
+      - DATABASE_USER=mbg_prod_user
+      - DATABASE_PASSWORD=mbg_prod_password
+      - JWT_SECRET_KEY=change_this_to_a_secure_secret_in_prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["/app/bin/grpc-gateway"]
+    networks:
+      - mbg-prod-net
+
+  # Database (PostgreSQL for Production)
+  postgres:
+    image: postgres:16-alpine
+    container_name: mbg-prod-db
+    restart: always
+    environment:
+      POSTGRES_USER: mbg_prod_user
+      POSTGRES_PASSWORD: mbg_prod_password
+      POSTGRES_DB: mbg_inventory_prod
+    volumes:
+      - pg_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mbg_prod_user -d mbg_inventory_prod"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mbg-prod-net
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: mbg-prod-redis
+    restart: always
+    volumes:
+      - redis_prod_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mbg-prod-net
+
+networks:
+  mbg-prod-net:
+    driver: bridge
+
+volumes:
+  pg_prod_data:
+  redis_prod_data:

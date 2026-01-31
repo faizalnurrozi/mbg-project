@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package source;
+
+option go_package = "github.com/faizalnurrozi/mbg-project/proto/source";
+
+service SourceService {
+    rpc CreateSupplier(CreateSupplierRequest) returns (SupplierResponse);
+    rpc CreateProcurementOrder(CreateProcurementOrderRequest) returns (ProcurementOrderResponse);
+    rpc ReceiveProcurementOrder(ReceiveProcurementOrderRequest) returns (ProcurementOrderResponse);
+}
+
+message CreateSupplierRequest {
+    string name = 1;
+    string contact_person = 2;
+    string email = 3;
+    string phone = 4;
+    string address = 5;
+}
+
+message SupplierResponse {
+    string id = 1;
+    string name = 2;
+}
+
+message CreateProcurementOrderRequest {
+    string supplier_id = 1;
+    string branch_id = 2;
+    string order_date = 3; // ISO8601
+    string notes = 4;
+    repeated ProcurementItem items = 5;
+    string user_id = 6;
+}
+
+message ProcurementItem {
+    string item_id = 1;
+    double quantity = 2;
+    double unit_price = 3;
+}
+
+message ProcurementOrderResponse {
+    string id = 1;
+    string order_number = 2;
+    string status = 3;
+}
+
+message ReceiveProcurementOrderRequest {
+    string order_id = 1;
+    string user_id = 2;
+}
